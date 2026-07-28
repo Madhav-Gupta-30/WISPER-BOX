@@ -1,4 +1,5 @@
-import { resend } from '@/lib/resend'
+import { transporter } from '@/lib/nodemailer'
+import { render } from '@react-email/render'
 import VerificationEmail from '../../emails/VerificationEmail'
 import { ApiResponse } from '@/types/ApiResponse'
 
@@ -8,16 +9,19 @@ export async function sendVerificationEmail(
     verifyCode: string
 ): Promise<ApiResponse> {
     try {
-        const mail = await resend.emails.send({
-            from: 'info@cjcodes.xyz',
+        const emailHtml = await render(VerificationEmail({ username, otp: verifyCode }));
+
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
             to: email,
             subject: 'Wishper Box Verification',
-            react: VerificationEmail({username,otp :verifyCode})
+            html: emailHtml,
         });
-        return {success: true, message: 'Verification email send successfully'}
+
+        return { success: true, message: 'Verification email sent successfully' }
     }
-    catch(emailError) {
+    catch (emailError) {
         console.error("Error sending verification email", emailError)
-        return {success: false, message: 'Failed to send verification email'}
+        return { success: false, message: 'Failed to send verification email' }
     }
 }

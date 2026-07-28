@@ -18,7 +18,7 @@ export async function POST(request: Request): Promise<Response>{
                 },{ status: 401}
             )
         }
-
+        
         const userId = user._id;
         const { restrictedWords } = await request.json();
         
